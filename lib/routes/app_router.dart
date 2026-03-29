@@ -31,7 +31,7 @@ class AppRouter {
       GoRoute(
         path: '/home',
         name: 'home',
-        builder: (context, state) => const MainBottomNavigation(),
+        builder: (context, state) => const MainTopNavigation(),
       ),
     ],
   );

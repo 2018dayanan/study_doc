@@ -1,4 +1,3 @@
-import 'package:dot_navigation_bar/dot_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,37 +7,66 @@ import '../../../search/presentation/screens/search_screen.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import 'home_screen.dart';
 
-class MainBottomNavigation extends StatefulWidget {
-  const MainBottomNavigation({super.key});
+class MainTopNavigation extends StatefulWidget {
+  const MainTopNavigation({super.key});
 
   @override
-  State<MainBottomNavigation> createState() => _MainBottomNavigationState();
+  State<MainTopNavigation> createState() => _MainTopNavigationState();
 }
 
-class _MainBottomNavigationState extends State<MainBottomNavigation> {
-  int _selectedIndex = 0;
-  bool _isLoggedIn = true; // For now default to true since we called login
-  final Set<int> _loginRequiredTabs = {2, 3, 4}; // favorites, chat, profile
+class _MainTopNavigationState extends State<MainTopNavigation>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  bool _isLoggedIn = true;
+  final Set<int> _loginRequiredTabs = {2, 3, 4};
+
+  final List<_TabItem> _tabs = [
+    _TabItem(icon: Icons.home_rounded, label: 'Home'),
+    _TabItem(icon: Icons.category_rounded, label: 'Category'),
+    _TabItem(icon: Icons.search, label: 'Search'),
+    _TabItem(icon: Icons.favorite_rounded, label: 'Favorites'),
+    _TabItem(icon: Icons.person_rounded, label: 'Profile'),
+  ];
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController.addListener(_onTabChanged);
     _checkLoginStatus();
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    super.dispose();
   }
 
   Future<void> _checkLoginStatus() async {
     final prefs = await SharedPreferences.getInstance();
-    // Assuming 'status' is the key for login status in the user's logic
     setState(() {
       _isLoggedIn = prefs.getBool('status') ?? true;
     });
   }
 
-  Widget _getScreen(int index) {
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) return;
+    final index = _tabController.index;
+    if (_loginRequiredTabs.contains(index) && !_isLoggedIn) {
+      // Optionally show a snackbar or redirect to login
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please login to access this feature.')),
+      );
+      // Revert to previous tab
+      _tabController.index = _tabController.previousIndex;
+    }
+  }
+
+  Widget _buildScreen(int index) {
     if (_loginRequiredTabs.contains(index) && !_isLoggedIn) {
       return const Center(child: Text('Please login to access this feature.'));
     }
-
     switch (index) {
       case 0:
         return const HomeScreen();
@@ -55,56 +83,73 @@ class _MainBottomNavigationState extends State<MainBottomNavigation> {
     }
   }
 
-  void _onItemTapped(int index) async {
-    if (_loginRequiredTabs.contains(index)) {
-      await _checkLoginStatus();
-    }
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
-      body: _getScreen(_selectedIndex),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                spreadRadius: 2,
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: DotNavigationBar(
-              currentIndex: _selectedIndex,
-              onTap: _onItemTapped,
-              backgroundColor: AppColors.primary,
-              selectedItemColor: Colors.white,
-              unselectedItemColor: Colors.white.withOpacity(0.6),
-              dotIndicatorColor: Colors.white,
-              paddingR: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-              marginR: const EdgeInsets.all(0),
-              items: [
-                DotNavigationBarItem(icon: const Icon(Icons.home_rounded)),
-                DotNavigationBarItem(icon: const Icon(Icons.category_rounded)),
-                DotNavigationBarItem(icon: const Icon(Icons.search)),
-                DotNavigationBarItem(icon: const Icon(Icons.favorite_rounded)),
-                DotNavigationBarItem(icon: const Icon(Icons.person_rounded)),
-              ],
-            ),
+      appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        elevation: 0,
+        // Left: App logo / name
+        title: Text(
+          'Study Doc', 
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
           ),
         ),
+        // Right: Action icons (like FB's messenger, notifications, search)
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {
+              // Quick search action
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_rounded, color: Colors.white),
+            onPressed: () {
+              // Notifications
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.message_rounded, color: Colors.white),
+            onPressed: () {
+              // Messages / Chat
+            },
+          ),
+        ],
+        // Facebook-style tab bar sits at the bottom of the AppBar
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: false, // Set true if you add more tabs
+          indicatorColor: Colors.white,
+          indicatorWeight: 3,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white.withOpacity(0.55),
+          tabs: _tabs
+              .map(
+                (tab) => Tab(
+                  icon: Icon(tab.icon, size: 24),
+                  // Uncomment below to show labels like FB desktop
+                  // text: tab.label,
+                ),
+              )
+              .toList(),
+        ),
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        physics:
+            const NeverScrollableScrollPhysics(), // Disable swipe if desired
+        children: List.generate(_tabs.length, (index) => _buildScreen(index)),
       ),
     );
   }
+}
+
+class _TabItem {
+  final IconData icon;
+  final String label;
+  const _TabItem({required this.icon, required this.label});
 }

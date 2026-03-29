@@ -3,7 +3,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final bool isHost;
+  final String? hostName;
+  final String? hostEmail;
+
+  const ProfileScreen({
+    super.key,
+    this.isHost = false,
+    this.hostName,
+    this.hostEmail,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -15,13 +24,15 @@ class _ProfileScreenState extends State<ProfileScreen>
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
-  String name = "Dayanan chaudhary";
-  String email = "daychy@day.com";
+  late String displayName;
+  late String displayEmail;
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
+    displayName = widget.isHost ? (widget.hostName ?? "Study Host") : "Dayanan chaudhary";
+    displayEmail = widget.isHost ? (widget.hostEmail ?? "host@studydoc.com") : "daychy@day.com";
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
@@ -58,11 +69,232 @@ class _ProfileScreenState extends State<ProfileScreen>
               opacity: _fadeAnimation,
               child: SlideTransition(
                 position: _slideAnimation,
-                child: _buildSettingsSection(),
+                child: Column(
+                  children: [
+                    if (widget.isHost) _buildHostStats(),
+                    widget.isHost ? _buildHostInfoSection() : _buildSettingsSection(),
+                  ],
+                ),
               ),
             ),
           ),
         ],
+      ),
+      bottomNavigationBar: widget.isHost ? _buildInteractionBar() : null,
+    );
+  }
+
+  Widget _buildHostStats() {
+    return Container(
+      margin: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _buildStatItem("Documents", "124"),
+          _buildStatDivider(),
+          _buildStatItem("Followers", "2.1k"),
+          _buildStatDivider(),
+          _buildStatItem("Rating", "4.9 ★"),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatItem(String label, String value) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatDivider() {
+    return Container(
+      height: 30,
+      width: 1,
+      color: AppColors.primaryLightest,
+    );
+  }
+
+  Widget _buildHostInfoSection() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "About Host",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Dedicated educator specializing in advanced mathematics and physics. Sharing high-quality notes to help students excel in their academic journey.",
+            style: TextStyle(
+              fontSize: 15,
+              color: AppColors.textSecondary.withOpacity(0.9),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 32),
+          const Text(
+            "Top Shared Documents",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Mocking some notes
+          _buildHostNoteItem("Quantum Physics Vol 1", "4.5 MB"),
+          _buildHostNoteItem("Advanced Calculus Notes", "3.2 MB"),
+          const SizedBox(height: 100), // Extra space for bottom bar
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHostNoteItem(String title, String size) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primaryLightest),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Text(
+            size,
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInteractionBar() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildInteractionButton(
+              icon: Icons.chat_bubble_outline_rounded,
+              label: "Message",
+              color: AppColors.primaryLightest,
+              textColor: AppColors.primary,
+              onTap: () => _handleInteraction("Chat"),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: _buildInteractionButton(
+              icon: Icons.video_call_rounded,
+              label: "Video Call",
+              color: AppColors.primary,
+              textColor: AppColors.white,
+              onTap: () => _handleInteraction("Video Call"),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInteractionButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color textColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          height: 56,
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: textColor, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _handleInteraction(String type) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Connecting to $type..."),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: AppColors.primary,
       ),
     );
   }
@@ -116,7 +348,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           const SizedBox(height: 16),
           Text(
-            name,
+            displayName,
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -125,7 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            email,
+            displayEmail,
             style: TextStyle(
               fontSize: 14,
               color: AppColors.white.withOpacity(0.9),

@@ -9,283 +9,471 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<String> categories = [
-    "Class 10",
-    "Class 12",
-    "Bachelor",
-    "Master",
-    "PhD",
+  final List<_FeedPost> _posts = [
+    _FeedPost(
+      userName: 'Dr. Alan Turing',
+      userAvatar: null,
+      timeAgo: '2 min ago',
+      description:
+          'Quantum computing is no longer a distant dream. Here\'s a quick breakdown of how qubits differ from classical bits and why it matters for the future. 🧠⚛️',
+      imageUrl: 'https://picsum.photos/seed/quantum/600/400',
+      likes: 128,
+      comments: 34,
+      isLiked: false,
+    ),
+    _FeedPost(
+      userName: 'Prof. Marie Curie',
+      userAvatar: null,
+      timeAgo: '15 min ago',
+      description:
+          'Organic chemistry might seem overwhelming at first, but once you understand the functional groups, everything clicks. Study tip: draw every reaction by hand. ✍️',
+      imageUrl: 'https://picsum.photos/seed/chemistry/600/400',
+      likes: 89,
+      comments: 21,
+      isLiked: true,
+    ),
+    _FeedPost(
+      userName: 'Howard Zinn',
+      userAvatar: null,
+      timeAgo: '1 hr ago',
+      description:
+          'History is written by the victors — but what about the rest? Sharing a new perspective on World War II from a civilian standpoint. Worth the read. 📖',
+      imageUrl: 'https://picsum.photos/seed/history/600/400',
+      likes: 212,
+      comments: 57,
+      isLiked: false,
+    ),
+    _FeedPost(
+      userName: 'Ada Lovelace',
+      userAvatar: null,
+      timeAgo: '3 hr ago',
+      description:
+          'The first algorithm was written long before computers existed. A reminder that ideas precede technology — always. Keep building, keep imagining. 💡',
+      imageUrl: 'https://picsum.photos/seed/computer/600/400',
+      likes: 305,
+      comments: 88,
+      isLiked: true,
+    ),
   ];
+
+  void _toggleLike(int index) {
+    setState(() {
+      final post = _posts[index];
+      _posts[index] = _FeedPost(
+        userName: post.userName,
+        userAvatar: post.userAvatar,
+        timeAgo: post.timeAgo,
+        description: post.description,
+        imageUrl: post.imageUrl,
+        likes: post.isLiked ? post.likes - 1 : post.likes + 1,
+        comments: post.comments,
+        isLiked: !post.isLiked,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                /// 👤 Header (Profile Pic + Greeting)
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: AppColors.primaryLight,
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: AppColors.white,
-                        size: 32,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Hello, Mandy 👋",
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
+      backgroundColor: const Color(0xFFF4F6F9),
+      body: CustomScrollView(
+        slivers: [
+          // ── Story / Quick Post bar ──────────────────────────────
+          SliverToBoxAdapter(child: _StoryBar()),
+
+          // ── Feed Posts ─────────────────────────────────────────
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => _PostCard(
+                post: _posts[index],
+                onLike: () => _toggleLike(index),
+              ),
+              childCount: _posts.length,
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// Story Bar (top quick-action strip)
+// ─────────────────────────────────────────────
+class _StoryBar extends StatelessWidget {
+  final List<Map<String, dynamic>> _stories = [
+    {'label': 'Your Story', 'isAdd': true},
+    {'label': 'Alan', 'isAdd': false},
+    {'label': 'Marie', 'isAdd': false},
+    {'label': 'Howard', 'isAdd': false},
+    {'label': 'Ada', 'isAdd': false},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: SizedBox(
+        height: 80,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: _stories.length,
+          itemBuilder: (context, i) {
+            final s = _stories[i];
+            return Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: Column(
+                children: [
+                  Stack(
+                    children: [
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: s['isAdd']
+                              ? null
+                              : LinearGradient(
+                                  colors: [
+                                    AppColors.primary,
+                                    AppColors.primary.withOpacity(0.5),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                          color: s['isAdd'] ? const Color(0xFFEEF0F4) : null,
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          "Let's continue your learning!",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
+                        child: Icon(
+                          s['isAdd'] ? Icons.add : Icons.person_rounded,
+                          color: s['isAdd'] ? AppColors.primary : Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      if (s['isAdd'])
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            child: const Icon(
+                              Icons.add,
+                              size: 10,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    s['label'],
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.notifications_none_rounded,
-                        color: AppColors.textPrimary,
-                      ),
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// Post Card
+// ─────────────────────────────────────────────
+class _PostCard extends StatelessWidget {
+  final _FeedPost post;
+  final VoidCallback onLike;
+
+  const _PostCard({required this.post, required this.onLike});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Header ─────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 8, 10),
+            child: Row(
+              children: [
+                // Avatar
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: AppColors.primary.withOpacity(0.15),
+                  child: Text(
+                    post.userName[0],
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                // Name + time
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        post.userName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: Color(0xFF1A1A2E),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 32),
-
-                /// 🔍 Search Bar (Refined)
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+                      const SizedBox(height: 1),
+                      Row(
+                        children: [
+                          Text(
+                            post.timeAgo,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF9AA0B0),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.public_rounded,
+                            size: 12,
+                            color: Color(0xFF9AA0B0),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  child: const TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: AppColors.primary,
-                      ),
-                      hintText: "Search your notes, books...",
-                      hintStyle: TextStyle(color: AppColors.textSecondary),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 16),
-                    ),
+                ),
+                IconButton(
+                  onPressed: () {},
+                  icon: const Icon(
+                    Icons.more_horiz_rounded,
+                    color: Color(0xFF9AA0B0),
                   ),
                 ),
-
-                const SizedBox(height: 32),
-
-                /// 📂 Categories (Refined)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      "Categories",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text(
-                        "See All",
-                        style: TextStyle(color: AppColors.primary),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                SizedBox(
-                  height: 44,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
-                      final isSelected = index == 0; // Just for visual feedback
-                      return Container(
-                        margin: const EdgeInsets.only(right: 12),
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppColors.primary
-                                : AppColors.primaryLightest,
-                          ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.primary.withOpacity(0.3),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          categories[index],
-                          style: TextStyle(
-                            color: isSelected
-                                ? AppColors.white
-                                : AppColors.textSecondary,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-
-                /// 📄 Recent Books/Notes (Visual Cards)
-                const Text(
-                  "Recent Materials",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            height: 60,
-                            width: 60,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLightest,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Icon(
-                              Icons.picture_as_pdf_rounded,
-                              color: AppColors.primary,
-                              size: 30,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  index == 0
-                                      ? "Quantum Mechanics"
-                                      : index == 1
-                                      ? "Organic Chemistry"
-                                      : index == 2
-                                      ? "World History"
-                                      : "Computer Science",
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.access_time_rounded,
-                                      size: 14,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      "2 hours ago • 4.5 MB",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary
-                                            .withOpacity(0.8),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () {},
-                            icon: const Icon(
-                              Icons.more_vert_rounded,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 60), // Space for bottom nav
               ],
             ),
+          ),
+
+          // ── Description ────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(
+              post.description,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Color(0xFF2D2D3A),
+                height: 1.55,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // ── Post Image ─────────────────────────
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Image.network(
+              post.imageUrl,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child;
+                return Container(
+                  color: const Color(0xFFEEF0F4),
+                  child: const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                );
+              },
+              errorBuilder: (_, __, ___) => Container(
+                color: const Color(0xFFEEF0F4),
+                child: const Icon(
+                  Icons.image_rounded,
+                  size: 40,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          ),
+
+          // ── Reactions summary ──────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                _ReactionBubble(emoji: '❤️', color: const Color(0xFFFF4D6D)),
+                _ReactionBubble(emoji: '👍', color: const Color(0xFF4361EE)),
+                const SizedBox(width: 6),
+                Text(
+                  '${post.likes} reactions',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF9AA0B0),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '${post.comments} comments',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF9AA0B0),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // ── Divider ────────────────────────────
+          const Divider(height: 1, color: Color(0xFFF0F2F5)),
+
+          // ── Action Buttons ─────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              children: [
+                _ActionButton(
+                  icon: post.isLiked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  label: 'Like',
+                  color: post.isLiked
+                      ? const Color(0xFFFF4D6D)
+                      : const Color(0xFF9AA0B0),
+                  onTap: onLike,
+                ),
+                _ActionButton(
+                  icon: Icons.mode_comment_outlined,
+                  label: 'Comment',
+                  color: const Color(0xFF9AA0B0),
+                  onTap: () {},
+                ),
+                _ActionButton(
+                  icon: Icons.share_outlined,
+                  label: 'Share',
+                  color: const Color(0xFF9AA0B0),
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 4),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// Reaction Bubble
+// ─────────────────────────────────────────────
+class _ReactionBubble extends StatelessWidget {
+  final String emoji;
+  final Color color;
+
+  const _ReactionBubble({required this.emoji, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      margin: const EdgeInsets.only(right: 2),
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: Center(child: Text(emoji, style: const TextStyle(fontSize: 10))),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// Action Button
+// ─────────────────────────────────────────────
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+// ─────────────────────────────────────────────
+// Data Model
+// ─────────────────────────────────────────────
+class _FeedPost {
+  final String userName;
+  final String? userAvatar;
+  final String timeAgo;
+  final String description;
+  final String imageUrl;
+  final int likes;
+  final int comments;
+  final bool isLiked;
+
+  const _FeedPost({
+    required this.userName,
+    this.userAvatar,
+    required this.timeAgo,
+    required this.description,
+    required this.imageUrl,
+    required this.likes,
+    required this.comments,
+    required this.isLiked,
+  });
 }
