@@ -37,10 +37,12 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   void initState() {
     super.initState();
-    displayName =
-        widget.isHost ? (widget.hostName ?? "Study Host") : "Dayanan chaudhary";
-    displayEmail =
-        widget.isHost ? (widget.hostEmail ?? "host@studydoc.com") : "daychy@day.com";
+    displayName = widget.isHost
+        ? (widget.hostName ?? "Study Host")
+        : "Dayanan chaudhary";
+    displayEmail = widget.isHost
+        ? (widget.hostEmail ?? "host@studydoc.com")
+        : "daychy@day.com";
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
@@ -50,11 +52,11 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
     _slideAnimation =
         Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutBack,
-      ),
-    );
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutBack,
+          ),
+        );
 
     _animationController.forward();
   }
@@ -77,35 +79,39 @@ class _ProfileScreenState extends State<ProfileScreen>
             );
             context.go('/login');
           } else if (state is AuthFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
-        child: Scaffold(
-          backgroundColor: AppColors.background,
-          body: CustomScrollView(
-            slivers: [
-              _buildSliverAppBar(),
-              SliverToBoxAdapter(
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: SlideTransition(
-                    position: _slideAnimation,
-                    child: Column(
-                      children: [
-                        if (widget.isHost) _buildHostStats(),
-                        widget.isHost
-                            ? _buildHostInfoSection()
-                            : _buildSettingsSection(),
-                      ],
+        child: Builder(
+          builder: (context) {
+            return Scaffold(
+              backgroundColor: AppColors.background,
+              body: CustomScrollView(
+                slivers: [
+                  _buildSliverAppBar(),
+                  SliverToBoxAdapter(
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: SlideTransition(
+                        position: _slideAnimation,
+                        child: Column(
+                          children: [
+                            if (widget.isHost) _buildHostStats(),
+                            widget.isHost
+                                ? _buildHostInfoSection()
+                                : _buildSettingsSection(context),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-          bottomNavigationBar: widget.isHost ? _buildInteractionBar() : null,
+              bottomNavigationBar: widget.isHost ? _buildInteractionBar() : null,
+            );
+          },
         ),
       ),
     );
@@ -153,21 +159,14 @@ class _ProfileScreenState extends State<ProfileScreen>
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.textSecondary,
-          ),
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
       ],
     );
   }
 
   Widget _buildStatDivider() {
-    return Container(
-      height: 30,
-      width: 1,
-      color: AppColors.primaryLightest,
-    );
+    return Container(height: 30, width: 1, color: AppColors.primaryLightest);
   }
 
   Widget _buildHostInfoSection() {
@@ -233,7 +232,10 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           Text(
             size,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -395,7 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Widget _buildSettingsSection() {
+  Widget _buildSettingsSection(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 40),
       child: Column(
@@ -458,7 +460,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             ],
           ),
           const SizedBox(height: 20),
-          _buildSignOutButton(),
+          _buildSignOutButton(context),
         ],
       ),
     );
@@ -562,7 +564,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Widget _buildSignOutButton() {
+  Widget _buildSignOutButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
@@ -576,7 +578,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: _handleSignOut,
+            onTap: () => _handleSignOut(context),
             borderRadius: BorderRadius.circular(20),
             child: const Center(
               child: Row(
@@ -601,16 +603,17 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  void _handleSignOut() {
+  void _handleSignOut(BuildContext context) {
+    final authBloc = context.read<AuthBloc>();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Sign Out'),
         content: const Text('Are you sure you want to sign out?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text(
               'Cancel',
               style: TextStyle(color: AppColors.textSecondary),
@@ -618,12 +621,10 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               final prefs = await SharedPreferences.getInstance();
               await prefs.clear();
-              if (mounted) {
-                context.read<AuthBloc>().add(AuthLogoutRequested());
-              }
+              authBloc.add(AuthLogoutRequested());
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,

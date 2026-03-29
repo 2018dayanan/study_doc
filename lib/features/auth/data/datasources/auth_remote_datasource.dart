@@ -41,7 +41,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           'auth_user_id': response.user!.id,
           'name': name,
           'email': email,
-          'password': password,
         })
         .select()
         .single();
