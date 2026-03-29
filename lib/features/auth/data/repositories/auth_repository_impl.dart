@@ -20,4 +20,9 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     return userDto.toEntity();
   }
+
+  @override
+  Future<void> signOut() async {
+    return await remoteDataSource.signOut();
+  }
 }

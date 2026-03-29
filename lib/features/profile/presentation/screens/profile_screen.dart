@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool isHost;
@@ -31,8 +37,10 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   void initState() {
     super.initState();
-    displayName = widget.isHost ? (widget.hostName ?? "Study Host") : "Dayanan chaudhary";
-    displayEmail = widget.isHost ? (widget.hostEmail ?? "host@studydoc.com") : "daychy@day.com";
+    displayName =
+        widget.isHost ? (widget.hostName ?? "Study Host") : "Dayanan chaudhary";
+    displayEmail =
+        widget.isHost ? (widget.hostEmail ?? "host@studydoc.com") : "daychy@day.com";
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
@@ -42,11 +50,11 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
     _slideAnimation =
         Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _animationController,
-            curve: Curves.easeOutBack,
-          ),
-        );
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOutBack,
+      ),
+    );
 
     _animationController.forward();
   }
@@ -59,28 +67,47 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          _buildSliverAppBar(),
-          SliverToBoxAdapter(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: SlideTransition(
-                position: _slideAnimation,
-                child: Column(
-                  children: [
-                    if (widget.isHost) _buildHostStats(),
-                    widget.isHost ? _buildHostInfoSection() : _buildSettingsSection(),
-                  ],
+    return BlocProvider(
+      create: (context) => sl<AuthBloc>(),
+      child: BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthLogoutSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Logged out successfully')),
+            );
+            context.go('/login');
+          } else if (state is AuthFailure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          body: CustomScrollView(
+            slivers: [
+              _buildSliverAppBar(),
+              SliverToBoxAdapter(
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: Column(
+                      children: [
+                        if (widget.isHost) _buildHostStats(),
+                        widget.isHost
+                            ? _buildHostInfoSection()
+                            : _buildSettingsSection(),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+          bottomNavigationBar: widget.isHost ? _buildInteractionBar() : null,
+        ),
       ),
-      bottomNavigationBar: widget.isHost ? _buildInteractionBar() : null,
     );
   }
 
@@ -595,7 +622,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               final prefs = await SharedPreferences.getInstance();
               await prefs.clear();
               if (mounted) {
-                // Navigate back up to splash/login if needed
+                context.read<AuthBloc>().add(AuthLogoutRequested());
               }
             },
             style: ElevatedButton.styleFrom(

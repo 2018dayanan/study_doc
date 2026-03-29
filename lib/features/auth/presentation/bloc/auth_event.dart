@@ -21,3 +21,5 @@ class AuthRegisterRequested extends AuthEvent {
   @override
   List<Object?> get props => [name, email, password];
 }
+
+class AuthLogoutRequested extends AuthEvent {}

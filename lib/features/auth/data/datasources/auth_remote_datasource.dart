@@ -7,6 +7,8 @@ abstract class AuthRemoteDataSource {
     required String email,
     required String password,
   });
+
+  Future<void> signOut();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -45,5 +47,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         .single();
 
     return UserDto.fromJson(userData);
+  }
+
+  @override
+  Future<void> signOut() async {
+    await supabaseClient.auth.signOut();
   }
 }
