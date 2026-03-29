@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () => context.push('/signup'),
                     child: const Text(
                       'Sign Up',
                       style: TextStyle(

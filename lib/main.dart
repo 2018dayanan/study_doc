@@ -3,10 +3,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:studydoc/routes/app_router.dart';
 import 'package:studydoc/core/theme/app_colors.dart';
+import 'package:studydoc/core/di/service_locator.dart' as di;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  await di.init();
   await dotenv.load(fileName: ".env");
 
   await Supabase.initialize(
