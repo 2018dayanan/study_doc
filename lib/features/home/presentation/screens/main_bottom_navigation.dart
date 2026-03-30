@@ -5,6 +5,7 @@ import '../../../category/presentation/screens/category_screen.dart';
 import '../../../favorites/presentation/screens/favorites_screen.dart';
 import '../../../search/presentation/screens/search_screen.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
+import '../../../nearby_books/presentation/screens/nearby_books_screen.dart';
 import 'home_screen.dart';
 
 class MainTopNavigation extends StatefulWidget {
@@ -18,11 +19,12 @@ class _MainTopNavigationState extends State<MainTopNavigation>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   bool _isLoggedIn = true;
-  final Set<int> _loginRequiredTabs = {2, 3, 4};
+  final Set<int> _loginRequiredTabs = {3, 4, 5};
 
   final List<_TabItem> _tabs = [
     _TabItem(icon: Icons.home_rounded, label: 'Home'),
     _TabItem(icon: Icons.category_rounded, label: 'Category'),
+    _TabItem(icon: Icons.map_rounded, label: 'Nearby'),
     _TabItem(icon: Icons.search, label: 'Search'),
     _TabItem(icon: Icons.favorite_rounded, label: 'Favorites'),
     _TabItem(icon: Icons.person_rounded, label: 'Profile'),
@@ -73,10 +75,12 @@ class _MainTopNavigationState extends State<MainTopNavigation>
       case 1:
         return const CategoryScreen();
       case 2:
-        return const SearchScreen();
+        return const NearbyBooksScreen();
       case 3:
-        return const FavoritesScreen();
+        return const SearchScreen();
       case 4:
+        return const FavoritesScreen();
+      case 5:
         return const ProfileScreen();
       default:
         return const HomeScreen();
